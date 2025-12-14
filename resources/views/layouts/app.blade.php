@@ -3,20 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aplikasi Arsip Pegawai</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Arsip Pegawai</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 
-<nav class="navbar navbar-dark bg-primary mb-4">
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="/">Arsip Pegawai</a>
+        <a class="navbar-brand fw-bold" href="{{ route('home') }}">Arsip Pegawai</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+                data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+
+                <!-- HOME -->
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('/') ? 'active fw-bold' : '' }}" 
+                       href="{{ route('home') }}">
+                        Home
+                    </a>
+                </li>
+
+                <!-- DAFTAR PEGAWAI -->
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('pegawai*') ? 'active fw-bold' : '' }}" 
+                       href="{{ route('pegawai.index') }}">
+                        Daftar Pegawai
+                    </a>
+                </li>
+
+                <!-- DAFTAR SURAT -->
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('surat*') ? 'active fw-bold' : '' }}" 
+                       href="{{ route('surat.index') }}">
+                        Daftar Surat
+                    </a>
+                </li>
+
+            </ul>
+        </div>
     </div>
 </nav>
 
-@yield('content')
+<div class="container mt-4">
+    @yield('content')
+</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

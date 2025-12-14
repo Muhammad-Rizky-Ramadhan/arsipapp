@@ -7,7 +7,7 @@ use Google\Service\Drive;
 
 class GoogleDriveService
 {
-    public function drive()
+    private function service()
     {
         $client = new Client();
         $client->setAuthConfig(storage_path('app/google/credentials.json'));
@@ -24,17 +24,17 @@ class GoogleDriveService
                 $client->fetchAccessTokenWithRefreshToken($client->getRefreshToken());
                 file_put_contents($tokenPath, json_encode($client->getAccessToken()));
             }
-        }
+        }       
 
         return new Drive($client);
     }
 
-    // ==============
-    // BUAT FOLDER
-    // ==============
+    // ========================
+    // create folder
+    // ========================
     public function createFolder($name, $parentId = null)
     {
-        $drive = $this->drive();
+        $drive = $this->service();
 
         $fileMetadata = new Drive\DriveFile([
             'name' => $name,
@@ -49,25 +49,81 @@ class GoogleDriveService
         return $folder->id;
     }
 
-    // ==============
-    // UPLOAD FILE
-    // ==============
+    // ========================
+    // upload file
+    // ========================
     public function uploadFile($folderId, $file)
     {
-        $drive = $this->drive();
+        $drive = $this->service();
 
         $fileMetadata = new Drive\DriveFile([
             'name' => $file->getClientOriginalName(),
             'parents' => [$folderId]
         ]);
 
-        $uploaded = $drive->files->create($fileMetadata, [
+        return $drive->files->create($fileMetadata, [
             'data' => file_get_contents($file),
             'mimeType' => $file->getClientMimeType(),
             'uploadType' => 'multipart',
             'fields' => 'id, webViewLink'
         ]);
-
-        return $uploaded;
     }
+
+    // ========================
+    // delete folder + recursive
+    // ========================
+    public function deleteFolder($folderId)
+    {
+        $service = $this->service();
+
+        try {
+            // recursive delete
+            $this->deleteRecursive($folderId, $service);
+
+            // finally delete folder
+            $service->files->delete($folderId);
+
+            return true;
+        } catch (\Exception $e) {
+            \Log::error("Gagal menghapus folder: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    private function deleteRecursive($folderId, $service)
+    {
+        $children = $service->files->listFiles([
+            'q' => "'{$folderId}' in parents and trashed = false",
+            'fields' => "files(id, mimeType)"
+        ]);
+
+        foreach ($children->files as $child) {
+            // if child is folder → recurse
+            if ($child->mimeType === 'application/vnd.google-apps.folder') {
+                $this->deleteRecursive($child->id, $service);
+            }
+
+            // delete file or folder
+            $service->files->delete($child->id);
+        }
+    }
+
+    public function renameFolder($folderId, $newName)
+    {
+        $drive = $this->service();
+
+        $fileMetadata = new Drive\DriveFile([
+            'name' => $newName
+        ]);
+
+        $drive->files->update($folderId, $fileMetadata);
+    }
+
+
+    public function deleteFile($fileId)
+    {
+        $this->service()->files->delete($fileId);
+    }
+
+
 }

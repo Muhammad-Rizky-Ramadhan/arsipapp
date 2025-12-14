@@ -14,8 +14,11 @@ return new class extends Migration
         Schema::create('pegawais', function (Blueprint $table) {
             $table->id();
             $table->string('nama');
-            $table->string('folder_id')->nullable();
-
+            $table->string('nip')->nullable();
+            $table->string('pangkat')->nullable();
+            $table->date('tgl_gaji_terakhir')->nullable();
+            $table->date('tgl_gaji_berikutnya');
+            $table->string('folder_id')->nullable(); // untuk Google Drive
             $table->timestamps();
         });
     }

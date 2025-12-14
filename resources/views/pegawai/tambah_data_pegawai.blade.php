@@ -10,13 +10,20 @@
                 @csrf
 
                 <div class="mb-3">
-                    <label class="form-label">Tanggal</label>
+                    <label class="form-label">Tanggal Naik Jabatan</label>
                     <input type="date" name="tanggal" class="form-control" required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Jenis Surat</label>
-                    <input type="text" name="jenis_surat" class="form-control" placeholder="Contoh: Surat Kenaikan Jabatan" required>
+                    <select name="jenis" class="form-control" required>
+                        <option value="">-- Pilih Jenis Surat --</option>
+                        <option value="kgb">KGB</option>
+                        <option value="sk_pangkat">SK Pangkat</option>
+                    </select>
+
+
+                    <!-- <label class="form-label">Jenis Surat</label>
+                    <input type="text" name="jenis_surat" class="form-control" placeholder="Contoh: Surat Kenaikan Jabatan" required> -->
                 </div>
 
                 <div class="mb-3">
